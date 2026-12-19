@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mbn/luZNpvq0aLNhvXrcKul2UdmJz9MMJRI4eLdWKVQ='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Password Card</title>
+<style>
+  :root { --ink:#1b1b1f; --muted:#5d5d66; --line:#d6d6dc; --bg:#f7f7f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:760px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.lede { margin:0 0 20px; color:var(--muted); }
+  fieldset { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 18px; background:#fff; }
+  legend { padding:0 6px; font-weight:600; }
+  label { display:inline-flex; align-items:center; gap:6px; margin:4px 18px 4px 0; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+  input[type=text] { font:15px ui-monospace,Menlo,Consolas,monospace; padding:7px 9px; border:1px solid var(--line); border-radius:6px; width:31em; max-width:100%; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid #2f5bd3; background:#2f5bd3; color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:#2f5bd3; }
+  .err { color:#b3261e; min-height:1.2em; margin-top:6px; }
+  .cards { display:flex; flex-wrap:wrap; gap:16px; }
+  /* Card: ISO/IEC 7810 ID-1, 85.6 x 54 mm */
+  .card { width:85.6mm; height:54mm; background:#fff; border:0.3mm solid #888; border-radius:3mm;
+          padding:2.2mm 2.4mm 1.6mm; display:flex; flex-direction:column; overflow:hidden; }
+  .grid { flex:1; display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-auto-rows:1fr;
+          font:700 2.55mm/1 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace; text-align:center; }
+  .grid span { display:flex; align-items:center; justify-content:center; }
+  .grid .hdr { font-weight:400; border-bottom:0.25mm solid #555; }
+  .foot { display:flex; justify-content:space-between; font:1.9mm/1.2 ui-monospace,Menlo,Consolas,monospace; color:#333; margin-top:0.8mm; }
+  .r0{background:#fff}      .r1{background:#d9d9d9} .r2{background:#f6c7c7} .r3{background:#c9e7c3}
+  .r4{background:#fff}      .r5{background:#c8d6f5} .r6{background:#f9eab0} .r7{background:#e7cdef}
+  .r8{background:#c8ecec}
+  .pair { display:flex; align-items:stretch; }
+  .pair .card + .card { border-left:0.3mm dashed #888; border-top-left-radius:0; border-bottom-left-radius:0; }
+  .pair .card:first-child { border-top-right-radius:0; border-bottom-right-radius:0; border-right:0; }
+  .back { padding:2.4mm 2.6mm 1.6mm; }
+  .back h2 { margin:0 0 1mm; font:700 2.3mm/1.1 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .key { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-flow:column; grid-template-rows:repeat(8,1fr);
+         column-gap:1.2mm; font:1.75mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .key span { display:flex; align-items:center; gap:0.7mm; white-space:nowrap; }
+  .key b { display:inline-block; width:2.6mm; text-align:center; font:2.2mm/1 ui-monospace,Menlo,Consolas,monospace; }
+  .key i { font-style:normal; color:#666; width:2.4mm; text-align:right; }
+  .rows { display:flex; gap:0.6mm; margin-top:0.8mm; font:1.6mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .rows span { flex:1; text-align:center; padding:0.5mm 0; border:0.15mm solid #bbb; }
+  table.legend { border-collapse:collapse; font-size:14px; background:#fff; }
+  table.legend td { padding:3px 10px; border-bottom:1px solid var(--line); }
+  table.legend td.sym { font:18px ui-monospace,Menlo,Consolas,monospace; text-align:center; }
+  .legend-wrap { display:flex; flex-wrap:wrap; gap:0 18px; }
+  .note { font-size:13px; color:var(--muted); }
+  .note li { margin:3px 0; }
+  @media print {
+    @page { margin:12mm; }
+    body { background:#fff; }
+    main > :not(#out) { display:none !important; }
+    #legendSec { display:none !important; }
+    #out .note { display:none; }
+    .cards { gap:8mm; }
+    .pair { break-inside:avoid; }
+    .card { break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Password Card</h1>
+  <p class="lede">A wallet card of random characters for building a strong master password. Generated entirely in your browser. Nothing is sent or stored.</p>
+
+  <fieldset>
+    <legend>Card options</legend>
+    <label><input type="checkbox" id="optSymbols" checked> Include symbols</label>
+    <label><input type="checkbox" id="optDigits"> Digits only in the lower half</label>
+    <div class="row">
+      <label for="seed">Card number</label>
+      <input type="text" id="seed" placeholder="leave blank for a new random card" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <button id="gen">Generate</button>
+      <button id="print" class="secondary" disabled>Print 2 copies</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </fieldset>
+
+  <section id="out" hidden>
+    <div class="cards" id="cards"></div>
+    <ul class="note">
+      <li>The <b>card number</b> and options are printed on the card. Also keep them somewhere separate and safe (e.g. with your will or in a safe): with them, this page regenerates the identical card if both copies are lost.</li>
+      <li>Anyone with the card number can regenerate your card, so treat it like a password.</li>
+      <li>Each copy prints as a front and back side by side: cut around the outside, fold on the dashed line, and laminate.</li>
+      <li>To use: pick a path through the grid (e.g. 14 characters starting at a column symbol on a row colour) and type what you read.</li>
+    </ul>
+  </section>
+
+  <section id="legendSec">
+    <h2 style="font-size:17px;margin:26px 0 8px">Column symbols</h2>
+    <p class="note" style="margin:0 0 8px">Plain names are filled shapes; "open" means outline only. The same key is printed on the back of the card.</p>
+    <div class="legend-wrap" id="legend"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/*
+ * Card algorithm "v1". DO NOT CHANGE: changing anything here changes every
+ * card that can be regenerated from a card number. Add a v2 instead.
+ *
+ * seed  : 128 random bits from crypto.getRandomValues, shown as 32 hex chars.
+ * stream: SHA-256( "pwcard-v1|" + optionsByte + "|" + seedHex + "|" + counterBE32 ), counter = 0,1,2...
+ * pick  : rejection sampling on each byte for a uniform choice from the alphabet.
+ * layout: header row (symbols) + 8 rows x 29 columns, row-major.
+ */
+const COLS = 29, ROWS = 8;
+const HEADER = "■□▲△○●★☆♠♣♥♦☼☽♫§¶†‡※▼▽◆◇♀♂✓✗∞";      // 29 column markers
+const NAMES = ["square","open square","triangle","open triangle","open circle","circle","star","open star",
+  "spade","club","heart","suit diamond","sun","moon","music notes","section","paragraph","dagger","double dagger",
+  "reference mark","down triangle","open down triangle","diamond","open diamond","female","male","check","cross","infinity"];
+const ROW_NAMES = ["grey","red","green","white","blue","yellow","purple","cyan"];
+const LOWER = "abcdefghjkmnpqrstuvwxyz";              // no i, l, o (ambiguous)
+const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";             // no I, O
+const DIGITS = "23456789";                            // no 0, 1
+const SYMBOLS = "!#$%&*+-=?@^_~";
+
+async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
+
+async function* byteStream(seedHex, opt) {
+  const enc = new TextEncoder();
+  for (let ctr = 0; ; ctr++) {
+    const prefix = enc.encode(`pwcard-v1|${opt}|${seedHex}|`);
+    const buf = new Uint8Array(prefix.length + 4);
+    buf.set(prefix); new DataView(buf.buffer).setUint32(prefix.length, ctr);
+    yield* await sha256(buf);
+  }
+}
+
+async function makeGrid(seedHex, symbols, digitsLower) {
+  const opt = (symbols ? 1 : 0) | (digitsLower ? 2 : 0);
+  const full = LOWER + UPPER + DIGITS + (symbols ? SYMBOLS : "");
+  const stream = byteStream(seedHex, opt);
+  async function pick(alpha) {
+    const limit = 256 - (256 % alpha.length);
+    for (;;) { const b = (await stream.next()).value; if (b < limit) return alpha[b % alpha.length]; }
+  }
+  const rows = [];
+  for (let r = 0; r < ROWS; r++) {
+    const alpha = (digitsLower && r >= ROWS / 2) ? DIGITS + "01" : full;
+    const row = [];
+    for (let c = 0; c < COLS; c++) row.push(await pick(alpha));
+    rows.push(row);
+  }
+  return rows;
+}
+
+function newSeed() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+}
+const fmtSeed = h => h.match(/.{4}/g).join("-");
+function parseSeed(s) {
+  const h = s.toLowerCase().replace(/[\s-]/g, "");
+  return /^[0-9a-f]{32}$/.test(h) ? h : null;
+}
+
+function renderCard(rows, seedHex, symbols, digitsLower) {
+  const card = document.createElement("div"); card.className = "card";
+  const grid = document.createElement("div"); grid.className = "grid"; grid.style.setProperty("--cols", COLS);
+  for (const ch of HEADER) { const s = document.createElement("span"); s.className = "hdr"; s.textContent = ch; grid.append(s); }
+  rows.forEach((row, r) => row.forEach(ch => {
+    const s = document.createElement("span"); s.className = "r" + (r + 1); s.textContent = ch; grid.append(s);
+  }));
+  const foot = document.createElement("div"); foot.className = "foot";
+  const left = document.createElement("span"); left.textContent = fmtSeed(seedHex);
+  const right = document.createElement("span"); right.textContent = "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "");
+  foot.append(left, right);
+  card.append(grid, foot);
+  return card;
+}
+
+function renderBack(seedHex, symbols, digitsLower) {
+  const card = document.createElement("div"); card.className = "card back";
+  const h = document.createElement("h2"); h.textContent = "Column key";
+  const key = document.createElement("div"); key.className = "key";
+  [...HEADER].forEach((ch, i) => {
+    const s = document.createElement("span");
+    const n = document.createElement("i"); n.textContent = i + 1;
+    const b = document.createElement("b"); b.textContent = ch;
+    s.append(n, b, document.createTextNode(NAMES[i])); key.append(s);
+  });
+  const rows = document.createElement("div"); rows.className = "rows";
+  ROW_NAMES.forEach((name, r) => { const s = document.createElement("span"); s.className = "r" + (r + 1); s.textContent = (r + 1) + " " + name; rows.append(s); });
+  const foot = document.createElement("div"); foot.className = "foot";
+  const left = document.createElement("span"); left.textContent = fmtSeed(seedHex);
+  const right = document.createElement("span"); right.textContent = "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "");
+  foot.append(left, right);
+  card.append(h, key, rows, foot);
+  return card;
+}
+function renderPair(rows, seedHex, symbols, digitsLower) {
+  const p = document.createElement("div"); p.className = "pair";
+  p.append(renderCard(rows, seedHex, symbols, digitsLower), renderBack(seedHex, symbols, digitsLower));
+  return p;
+}
+(function renderLegend() {
+  const wrap = document.getElementById("legend");
+  for (let start = 0; start < HEADER.length; start += 10) {
+    const t = document.createElement("table"); t.className = "legend";
+    [...HEADER].slice(start, start + 10).forEach((ch, j) => {
+      const tr = t.insertRow();
+      tr.insertCell().textContent = start + j + 1;
+      const c = tr.insertCell(); c.className = "sym"; c.textContent = ch;
+      tr.insertCell().textContent = NAMES[start + j];
+    });
+    wrap.append(t);
+  }
+})();
+
+const $ = id => document.getElementById(id);
+$("gen").addEventListener("click", async () => {
+  $("err").textContent = "";
+  let seed = $("seed").value.trim();
+  if (seed) { seed = parseSeed(seed); if (!seed) { $("err").textContent = "Card number must be 32 hex characters (dashes optional)."; return; } }
+  else { seed = newSeed(); $("seed").value = fmtSeed(seed); }
+  const symbols = $("optSymbols").checked, digitsLower = $("optDigits").checked;
+  const rows = await makeGrid(seed, symbols, digitsLower);
+  const cards = $("cards"); cards.replaceChildren(renderPair(rows, seed, symbols, digitsLower), renderPair(rows, seed, symbols, digitsLower));
+  $("out").hidden = false; $("print").disabled = false;
+});
+$("print").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
