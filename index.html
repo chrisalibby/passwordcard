@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bT9XYSqA4v/kf3Wnwbd3VWRqyrLLSDtMHM+ejST0Pik='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oplM0J9LoAXgA89f6MPDCCf94hWgV9LA+uIkqjzSmX4='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Password Card</title>
 <style>
@@ -26,10 +26,11 @@
   /* Card: ISO/IEC 7810 ID-1, 85.6 x 54 mm */
   .card { width:85.6mm; height:54mm; background:#fff; border:0.3mm solid #888; border-radius:3mm;
           padding:2.2mm 2.4mm 1.6mm; display:flex; flex-direction:column; overflow:hidden; }
-  .grid { flex:1; display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-auto-rows:1fr;
+  .grid { flex:1; display:grid; grid-template-columns:1.7mm repeat(var(--cols),1fr); grid-auto-rows:1fr;
           font:700 2.55mm/1 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace; text-align:center; }
   .grid span { display:flex; align-items:center; justify-content:center; }
   .grid .hdr { font-weight:400; border-bottom:0.25mm solid #555; }
+  .grid .rn { font:400 1.6mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; color:#555; }
   .foot { display:flex; justify-content:space-between; font:1.9mm/1.2 ui-monospace,Menlo,Consolas,monospace; color:#333; margin-top:0.8mm; }
   .r0{background:#fff}      .r1{background:#d9d9d9} .r2{background:#f6c7c7} .r3{background:#c9e7c3}
   .r4{background:#fff}      .r5{background:#c8d6f5} .r6{background:#f9eab0} .r7{background:#e7cdef}
@@ -71,9 +72,18 @@
   .sheet th { font-size:2.7mm; background:#eee; text-align:left; line-height:1.15; }
   .sheet td { height:10.5mm; }
   .sheet td.c { text-align:center; }
-  .sheet .dirs { white-space:nowrap; letter-spacing:1.2mm; font-size:3.6mm; text-align:center; color:#555; }
+  .sheet .dirs { white-space:nowrap; font-size:3.6mm; text-align:center; color:#555; }
+  .sheet .d { display:inline-block; width:4.6mm; height:4.6mm; line-height:4.2mm; border:0.3mm solid transparent; border-radius:50%; text-align:center; font-style:normal; }
+  .sheet .d.on { border-color:#444; color:#111; }
+  .sheet tbody .entry .d, .sheet tbody .entry .w { cursor:pointer; user-select:none; }
+  .sheet td.fld { padding:0.3mm 0.8mm; }
+  .sheet .f { display:block; width:100%; border:0; padding:0 0.4mm; margin:0; background:transparent; color:#0b1f4d; font:3.1mm/1.25 system-ui,-apple-system,"Segoe UI",sans-serif; resize:none; overflow:hidden; }
+  .sheet textarea.f { height:9.6mm; font-size:2.8mm; line-height:1.14; }
+  .sheet .f:focus { outline:none; background:#fff6cc; }
+  .sheet .meta span { display:flex; align-items:baseline; gap:1mm; }
+  .sheet .meta .f { flex:1; min-width:0; width:0; display:inline-block; }
+  .sheet .meta .f.mono { font:700 3.4mm ui-monospace,Menlo,Consolas,monospace; color:#111; }
   .sheet tr.ex td { background:#f4f4f4; font-style:italic; color:#444; height:8mm; }
-  .sheet .ring { display:inline-block; border:0.3mm solid #444; border-radius:50%; width:4.6mm; height:4.6mm; line-height:4.3mm; letter-spacing:0; margin-right:1.2mm; font-style:normal; color:#111; }
   .sheet .warn { margin:2mm 0 0; font-size:2.8mm; color:#333; }
   @media print {
     @page { margin:12mm; }
@@ -84,6 +94,7 @@
     body.print-clue main { max-width:none; margin:0; padding:0; }
     body.print-clue .sheet-wrap { border:0; padding:0; margin:0; overflow:visible; }
     .sheet tr, .sheet th, .sheet tr.ex td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet .f:focus { background:transparent; }
     #legendSec { display:none !important; }
     #out .note { display:none; }
     .cards { gap:8mm; }
@@ -133,24 +144,26 @@
 
   <section id="clueSec">
     <h2 style="font-size:17px;margin:26px 0 8px">Clue sheet</h2>
-    <p class="note" style="margin:0 0 8px">A blank form for writing down your clues by hand, one row per account. Store it in a different place from the card and the card number. Don't type clues into this page: print the blank sheet and fill it in with a pen. In Safari, use <b>Download clue sheet PDF</b> rather than printing from the page. If you've generated a card above, the sheet shows the last 4 characters of its card number so you can match the clues to the right card.</p>
+    <p class="note" style="margin:0 0 8px">A form for your clues, one row per account. The safest way is to print it blank and fill it in with a pen. You can also type into it here: click an arrow to circle it and the box to tick wrap. What you type stays in this page only. Nothing is sent or saved, it's cleared when you reload, and spellcheck is off so nothing is sent to a spellcheck service.</p>
+    <p class="note" style="margin:0 0 8px"><b>A filled-in PDF contains your clues.</b> Print it, delete it, and never keep it in the same place as the card or the card PDF. In Safari, use <b>Download clue sheet PDF</b> rather than printing from the page. If you've generated a card above, the card ID shows the last 4 characters of its card number.</p>
     <button id="printClue" class="secondary">Print clue sheet</button>
     <button id="pdfClue" class="secondary">Download clue sheet PDF</button>
+    <button id="clearClue" class="secondary">Clear clue sheet</button>
     <div class="sheet-wrap">
     <div class="sheet" id="clueSheet">
       <h2>Password Card: clue sheet</h2>
       <div class="meta">
-        <span>Card ID (last 4 of card number): <b id="clueCardId">____</b></span>
-        <span>Clue bag serial:</span>
-        <span>Card bag serial:</span>
-        <span>Prepared on:</span>
+        <span>Card ID (last 4 of card number): <input id="clueCardId" class="f mono" maxlength="4" autocomplete="off" spellcheck="false"></span>
+        <span>Clue bag serial: <input class="f" data-k="clueBag" autocomplete="off" spellcheck="false"></span>
+        <span>Card bag serial: <input class="f" data-k="cardBag" autocomplete="off" spellcheck="false"></span>
+        <span>Prepared on: <input class="f" data-k="prepared" autocomplete="off" spellcheck="false"></span>
       </div>
       <div class="info">
         <div>
           <h3>How to read a clue</h3>
           <ol>
             <li>Get the password card. It is stored separately from this sheet.</li>
-            <li>Find the row color and the column symbol (the column numbers are on the back of the card). The first character is where they meet.</li>
+            <li>Find the row (color, or number on the left of the card) and the column (symbol, or its number from the back of the card). The first character is where they meet.</li>
             <li>Read in the circled direction for the given length. If wrap is ticked, carry on at the start of the next row (or column).</li>
             <li>Apply the twist, if any, and use the MFA listed for the account.</li>
           </ol>
@@ -166,18 +179,9 @@
       </div>
       <table>
         <colgroup><col style="width:8mm"><col style="width:38mm"><col style="width:16mm"><col style="width:18mm"><col style="width:22mm"><col style="width:10mm"><col style="width:12mm"><col style="width:44mm"><col style="width:44mm"><col style="width:18mm"><col style="width:20mm"></colgroup>
-        <thead><tr><th>#</th><th>Account</th><th>Row color</th><th>Column (symbol / #)</th><th>Direction (circle)</th><th>Wrap</th><th>Length</th><th>Twist</th><th>MFA (what and where)</th><th>Date set</th><th>Last rotated</th></tr></thead>
-        <tbody>
-        <tr class="ex"><td class="c">e.g.</td><td>Example only: password manager</td><td>blue</td><td>★ 7</td><td class="dirs"><span class="ring">→</span>←↓↑</td><td class="c">☑</td><td>16</td><td>skip every 2nd character</td><td>YubiKey, in this bag</td><td>2026-12</td><td></td></tr>
-        <tr><td class="c">1</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">2</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">3</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">4</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">5</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">6</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">7</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">8</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
-        <tr><td class="c">9</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <thead><tr><th>#</th><th>Account</th><th>Row (color / #)</th><th>Column (symbol / #)</th><th>Direction (circle)</th><th>Wrap</th><th>Length</th><th>Twist</th><th>MFA (what and where)</th><th>Date set</th><th>Last rotated</th></tr></thead>
+        <tbody id="clueBody">
+        <tr class="ex"><td class="c">e.g.</td><td>Example only: password manager</td><td>blue / 5</td><td>★ / 7</td><td class="dirs"><span class="d on">→</span><span class="d">←</span><span class="d">↓</span><span class="d">↑</span></td><td class="c">☑</td><td>16</td><td>skip every 2nd character</td><td>YubiKey, in this bag</td><td>2026-12</td><td></td></tr>
         </tbody>
       </table>
       <p class="warn">Write clues, never the passwords themselves.</p>
@@ -220,7 +224,7 @@ const REMAKE_STEPS = [
 ];
 const CLUE_HOW = [
   "Get the password card. It is stored separately from this sheet.",
-  "Find the row color and the column symbol (the column numbers are on the back of the card). The first character is where they meet.",
+  "Find the row (color, or number on the left of the card) and the column (symbol, or its number from the back of the card). The first character is where they meet.",
   "Read in the circled direction for the given length. If wrap is ticked, carry on at the start of the next row (or column).",
   "Apply the twist, if any, and use the MFA listed for the account.",
 ];
@@ -273,10 +277,11 @@ function parseSeed(s) {
 function renderCard(rows, seedHex, symbols, digitsLower) {
   const card = document.createElement("div"); card.className = "card";
   const grid = document.createElement("div"); grid.className = "grid"; grid.style.setProperty("--cols", COLS);
-  for (const ch of HEADER) { const s = document.createElement("span"); s.className = "hdr"; s.textContent = ch; grid.append(s); }
-  rows.forEach((row, r) => row.forEach(ch => {
-    const s = document.createElement("span"); s.className = "r" + (r + 1); s.textContent = ch; grid.append(s);
-  }));
+  for (const ch of [""].concat([...HEADER])) { const s = document.createElement("span"); s.className = "hdr"; s.textContent = ch; grid.append(s); }
+  rows.forEach((row, r) => {
+    const n = document.createElement("span"); n.className = "rn r" + (r + 1); n.textContent = r + 1; grid.append(n);
+    row.forEach(ch => { const s = document.createElement("span"); s.className = "r" + (r + 1); s.textContent = ch; grid.append(s); });
+  });
   const foot = document.createElement("div"); foot.className = "foot";
   const left = document.createElement("span"); left.textContent = fmtSeed(seedHex);
   const right = document.createElement("span"); right.textContent = "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "");
@@ -325,6 +330,7 @@ function renderPair(rows, seedHex, symbols, digitsLower) {
  */
 const DPI = 300, MONO = 'ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace', SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const PAPER = { letter: [215.9, 279.4], a4: [210, 297] };
+const INK = "#0b1f4d";
 const ROW_FILL = ["#d9d9d9","#f6c7c7","#c9e7c3","#ffffff","#c8d6f5","#f9eab0","#e7cdef","#c8ecec"];
 
 function mmCanvas(wmm, hmm) {
@@ -359,14 +365,15 @@ function line(ctx, x1, y1, x2, y2, w, color, dash = []) { ctx.beginPath(); ctx.s
 const CW = 85.6, CH = 54;
 function drawFront(ctx, X, Y, rows, seedHex, code) {
   const px = 2.4, top = 2.2, bot = 1.6, footH = 2.6;
-  const gw = CW - 2 * px, gh = CH - top - bot - footH, cw = gw / COLS, rh = gh / (ROWS + 1);
-  const gx = X + px, gy = Y + top;
-  [...HEADER].forEach((ch, c) => text(ctx, ch, gx + cw * (c + 0.5), gy + rh / 2, { size: 2.55, family: MONO, align: "center" }));
+  const RN = 1.7, gw = CW - 2 * px, gh = CH - top - bot - footH, cw = (gw - RN) / COLS, rh = gh / (ROWS + 1);
+  const gx = X + px, gy = Y + top, cx0 = gx + RN;
+  [...HEADER].forEach((ch, c) => text(ctx, ch, cx0 + cw * (c + 0.5), gy + rh / 2, { size: 2.55, family: MONO, align: "center" }));
   line(ctx, gx, gy + rh, gx + gw, gy + rh, 0.25, "#555");
   rows.forEach((row, r) => {
     const ry = gy + rh * (r + 1);
     ctx.fillStyle = ROW_FILL[r]; ctx.fillRect(gx, ry + 0.05, gw, rh - 0.05);
-    row.forEach((ch, c) => text(ctx, ch, gx + cw * (c + 0.5), ry + rh / 2, { size: 2.55, family: MONO, weight: 700, align: "center" }));
+    text(ctx, String(r + 1), gx + RN / 2, ry + rh / 2, { size: 1.6, color: "#555", align: "center" });
+    row.forEach((ch, c) => text(ctx, ch, cx0 + cw * (c + 0.5), ry + rh / 2, { size: 2.55, family: MONO, weight: 700, align: "center" }));
   });
   const fy = Y + CH - bot - 1.1;
   text(ctx, fmtSeed(seedHex), gx, fy, { size: 1.9, family: MONO, color: "#333" });
@@ -422,16 +429,17 @@ function cardPage(paper, rows, seedHex, code) {
   drawScaleCheck(ctx, X, y + 5);
   return p;
 }
-function cluePage(paper, cardId) {
+function cluePage(paper, data) {
+  const cardId = data.meta.id;
   const [H, W] = PAPER[paper], p = mmCanvas(W, H), ctx = p.ctx, SW = 250, x0 = (W - SW) / 2;
   let y = 12;
   text(ctx, "Password Card: clue sheet", x0, y + 2.6, { size: 5.2, weight: 700 }); y += 8;
-  const metas = [["Card ID (last 4 of card number): ", cardId], ["Clue bag serial:"], ["Card bag serial:"], ["Prepared on:"]];
+  const metas = [["Card ID (last 4 of card number): ", cardId, true], ["Clue bag serial: ", data.meta.clueBag], ["Card bag serial: ", data.meta.cardBag], ["Prepared on: ", data.meta.prepared]];
   const mw = (SW - 18) / 4;
-  metas.forEach(([label, val], i) => {
+  metas.forEach(([label, val, mono], i) => {
     const mx = x0 + i * (mw + 6);
     text(ctx, label, mx, y + 1.6, { size: 3.1 });
-    if (val) { font(ctx, 3.1); text(ctx, val, mx + ctx.measureText(label).width, y + 1.6, { size: 3.4, family: MONO, weight: 700 }); }
+    if (val) { font(ctx, 3.1); text(ctx, val, mx + ctx.measureText(label).width, y + 1.6, mono ? { size: 3.4, family: MONO, weight: 700 } : { size: 3.1, color: INK }); }
     line(ctx, mx, y + 3.6, mx + mw, y + 3.6, 0.25, "#444");
   });
   y += 6.5;
@@ -446,7 +454,7 @@ function cluePage(paper, cardId) {
   boxes.forEach((_, i) => { rrect(ctx, x0 + i * (bw + 5), y, bw, bh, 1.5); ctx.lineWidth = 0.25; ctx.strokeStyle = "#999"; ctx.stroke(); });
   y += bh + 3;
   const cols = [8, 38, 16, 18, 22, 10, 12, 44, 44, 18, 20];
-  const heads = ["#", "Account", "Row color", "Column (symbol / #)", "Direction (circle)", "Wrap", "Length", "Twist", "MFA (what and where)", "Date set", "Last rotated"];
+  const heads = ["#", "Account", "Row (color / #)", "Column (symbol / #)", "Direction (circle)", "Wrap", "Length", "Twist", "MFA (what and where)", "Date set", "Last rotated"];
   const xs = cols.reduce((a, c) => (a.push(a[a.length - 1] + c), a), [x0]);
   const HH = 10.5, rowsY = [y, y + HH, y + HH + 8]; for (let i = 1; i <= 9; i++) rowsY.push(y + HH + 8 + i * 10.5);
   ctx.fillStyle = "#eee"; ctx.fillRect(x0, y, SW, HH);
@@ -455,23 +463,30 @@ function cluePage(paper, cardId) {
     font(ctx, 2.7, SANS, 700); const ls = wrapLines(ctx, h, cols[i] - 2.4);
     ls.forEach((l, j) => text(ctx, l, xs[i] + 1.2, y + HH / 2 + (j - (ls.length - 1) / 2) * 3.1, { size: 2.7, weight: 700 }));
   });
-  const ex = ["e.g.", "Example only: password manager", "blue", "\u2605 7", null, "\u2611", "16", "skip every 2nd character", "YubiKey, in this bag", "2026-12", ""];
+  const ex = ["e.g.", "Example only: password manager", "blue / 5", "\u2605 / 7", null, "\u2611", "16", "skip every 2nd character", "YubiKey, in this bag", "2026-12", ""];
   const dirs = (cx, cy, ring, color) => ["\u2192", "\u2190", "\u2193", "\u2191"].forEach((a, k) => {
-    const ax = cx - 6.9 + k * 4.6; text(ctx, a, ax, cy, { size: 3.6, align: "center", color });
-    if (ring && k === 0) { ctx.beginPath(); ctx.arc(ax, cy, 1.95, 0, 2 * Math.PI); ctx.lineWidth = 0.3; ctx.strokeStyle = "#444"; ctx.stroke(); }
+    const ax = cx - 6.9 + k * 4.6; text(ctx, a, ax, cy, { size: 3.6, align: "center", color: ring === k ? "#111" : color });
+    if (ring === k) { ctx.beginPath(); ctx.arc(ax, cy, 1.95, 0, 2 * Math.PI); ctx.lineWidth = 0.3; ctx.strokeStyle = "#444"; ctx.stroke(); }
   });
   ex.forEach((v, i) => {
     const cy = y + HH + 4;
-    if (i === 4) return dirs(xs[i] + cols[i] / 2, cy, true, "#111");
+    if (i === 4) return dirs(xs[i] + cols[i] / 2, cy, 0, "#555");
     font(ctx, 3.1, SANS, 400, "italic"); const ls = wrapLines(ctx, v, cols[i] - 2.4);
     const center = i === 0 || i === 5;
     ls.forEach((l, j) => text(ctx, l, center ? xs[i] + cols[i] / 2 : xs[i] + 1.2, cy + (j - (ls.length - 1) / 2) * 3.4, { size: 3.1, style: "italic", color: "#444", align: center ? "center" : "left" }));
   });
+  const CELL_KEYS = { 1: "account", 2: "row", 3: "col", 6: "len", 7: "twist", 8: "mfa", 9: "set", 10: "rot" };
   for (let r = 1; r <= 9; r++) {
-    const cy = rowsY[r + 1] + 5.25;
+    const cy = rowsY[r + 1] + 5.25, d = data.rows[r - 1] || {};
     text(ctx, String(r), xs[0] + cols[0] / 2, cy, { size: 3.1, align: "center" });
-    dirs(xs[4] + cols[4] / 2, cy, false, "#555");
-    text(ctx, "\u2610", xs[5] + cols[5] / 2, cy, { size: 3.4, align: "center" });
+    dirs(xs[4] + cols[4] / 2, cy, d.dir ?? -1, "#555");
+    text(ctx, d.wrap ? "\u2611" : "\u2610", xs[5] + cols[5] / 2, cy, { size: 3.4, align: "center", color: d.wrap ? INK : "#111" });
+    for (const [i, k] of Object.entries(CELL_KEYS)) {
+      if (!d[k]) continue;
+      const t = d[k].replace(/\s+/g, " "); let size = 3.1, ls;
+      for (size of [3.1, 2.7, 2.4]) { font(ctx, size); ls = wrapLines(ctx, t, cols[i] - 2.4); if (ls.length <= (size > 3 ? 2 : 3)) break; }
+      ls.forEach((l, j) => text(ctx, l, xs[i] + 1.2, cy + (j - (ls.length - 1) / 2) * size * 1.18, { size, color: INK }));
+    }
   }
   const yEnd = rowsY[rowsY.length - 1];
   ctx.lineWidth = 0.25; ctx.strokeStyle = "#666";
@@ -526,7 +541,7 @@ $("gen").addEventListener("click", async () => {
   const rows = await makeGrid(seed, symbols, digitsLower);
   const cards = $("cards"); cards.replaceChildren(renderPair(rows, seed, symbols, digitsLower), renderPair(rows, seed, symbols, digitsLower));
   $("out").hidden = false; $("print").disabled = false; $("pdfCard").disabled = false;
-  $("clueCardId").textContent = seed.slice(-4);
+  $("clueCardId").value = seed.slice(-4);
   current = { rows, seed, code: "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "") };
 });
 $("print").addEventListener("click", () => window.print());
@@ -541,9 +556,58 @@ $("pdfCard").addEventListener("click", e => busy(e.target, async () => {
   download(await makePdf([cardPage($("paper").value, rows, seed, code)], "Password Card"), "password-card-" + seed.slice(-4) + ".pdf");
 }));
 $("pdfClue").addEventListener("click", e => busy(e.target, async () => {
-  const id = current ? current.seed.slice(-4) : "____";
-  download(await makePdf([cluePage($("paper").value, id)], "Password Card clue sheet"), "clue-sheet" + (current ? "-" + id : "") + ".pdf");
+  const data = clueData();
+  const filled = data.rows.some(r => r.dir >= 0 || r.wrap || Object.values(r).some(v => typeof v === "string" && v));
+  download(await makePdf([cluePage($("paper").value, data)], "Password Card clue sheet"),
+    "clue-sheet" + (filled ? "-FILLED" : "") + (data.meta.id ? "-" + data.meta.id : "") + ".pdf");
 }));
+
+// Fillable clue sheet. Fields have autocomplete and spellcheck off, and nothing is stored.
+(function buildClueRows() {
+  const body = $("clueBody");
+  const field = (tag, k) => {
+    const f = document.createElement(tag); f.className = "f"; f.dataset.k = k;
+    for (const [a, v] of [["autocomplete", "off"], ["spellcheck", "false"], ["autocapitalize", "off"], ["autocorrect", "off"]]) f.setAttribute(a, v);
+    if (tag === "textarea") { f.rows = 3; f.maxLength = k === "account" ? 72 : 84; }
+    const td = document.createElement("td"); td.className = "fld"; td.append(f); return td;
+  };
+  const toggle = (cls, ch) => { const s = document.createElement("span"); s.className = cls; s.textContent = ch; s.tabIndex = 0; s.setAttribute("role", "button"); return s; };
+  for (let r = 1; r <= 9; r++) {
+    const tr = document.createElement("tr"); tr.className = "entry";
+    const num = document.createElement("td"); num.className = "c"; num.textContent = r;
+    const dirs = document.createElement("td"); dirs.className = "dirs";
+    ["\u2192", "\u2190", "\u2193", "\u2191"].forEach(a => dirs.append(toggle("d", a)));
+    const wrap = document.createElement("td"); wrap.className = "c"; wrap.append(toggle("w", "\u2610"));
+    tr.append(num, field("textarea", "account"), field("input", "row"), field("input", "col"), dirs, wrap,
+      field("input", "len"), field("textarea", "twist"), field("textarea", "mfa"), field("input", "set"), field("input", "rot"));
+    body.append(tr);
+  }
+  const act = t => {
+    if (!t.closest || !t.closest("tr.entry")) return;
+    if (t.classList.contains("d")) { const on = t.classList.contains("on"); t.parentElement.querySelectorAll(".d").forEach(d => d.classList.remove("on")); if (!on) t.classList.add("on"); }
+    if (t.classList.contains("w")) { t.classList.toggle("on"); t.textContent = t.classList.contains("on") ? "\u2611" : "\u2610"; }
+  };
+  body.addEventListener("click", e => act(e.target));
+  body.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { if (e.target.matches(".d,.w")) { e.preventDefault(); act(e.target); } } });
+})();
+function clueData() {
+  const sheet = $("clueSheet"), val = k => sheet.querySelector(`.meta [data-k="${k}"]`).value.trim();
+  const meta = { id: $("clueCardId").value.trim(), clueBag: val("clueBag"), cardBag: val("cardBag"), prepared: val("prepared") };
+  const rows = [...$("clueBody").querySelectorAll("tr.entry")].map(tr => {
+    const o = {}; tr.querySelectorAll("[data-k]").forEach(f => { o[f.dataset.k] = f.value.trim(); });
+    o.dir = [...tr.querySelectorAll(".d")].findIndex(d => d.classList.contains("on"));
+    o.wrap = tr.querySelector(".w").classList.contains("on");
+    return o;
+  });
+  return { meta, rows };
+}
+function clearClue() {
+  $("clueSheet").querySelectorAll(".f").forEach(f => { f.value = ""; });
+  $("clueBody").querySelectorAll(".d.on,.w.on").forEach(t => { t.classList.remove("on"); if (t.classList.contains("w")) t.textContent = "\u2610"; });
+  if (current) $("clueCardId").value = current.seed.slice(-4);
+}
+$("clearClue").addEventListener("click", clearClue);
+window.addEventListener("pageshow", e => { if (e.persisted) clearClue(); });
 $("printClue").addEventListener("click", () => {
   const landscape = document.createElement("style");
   landscape.textContent = "@page { size: landscape; margin: 12mm; }";

@@ -8,7 +8,7 @@ A printable wallet card of random characters for building a strong master passwo
 
 ## What it does
 
-- Generates a credit-card-size card (85.6 × 54 mm): a header row of 29 column symbols over 8 colored rows of random characters.
+- Generates a credit-card-size card (85.6 × 54 mm): a header row of 29 column symbols over 8 colored, numbered rows of random characters.
 - Prints two copies per page. Each copy has the front and back side by side; cut it out, fold on the dashed line, and laminate.
 - The back has a compact numbered key of the column symbols, the row colors, brief usage instructions, how to recreate the card (website and GitHub), and the card number.
 - Options: include symbols, and digits only in the lower half. Look-alike characters (0/O, 1/l/I) are left out.
@@ -22,10 +22,12 @@ A printable wallet card of random characters for building a strong master passwo
 
 ## Clue sheet
 
-**Print clue sheet** prints a blank, landscape form for writing down your clues by hand, one row per account. Each row has the row color, column, direction, wrap, length, twist, where the MFA is kept, and dates set and last rotated. The sheet also has short instructions for whoever opens it, and lines for tamper-evident bag serial numbers.
+**Print clue sheet** prints a landscape form for your clues, one row per account. Each row has the row (color or number), column (symbol or number), direction, wrap, length, twist, where the MFA is kept, and dates set and last rotated. The sheet also has short instructions for whoever opens it, and lines for tamper-evident bag serial numbers.
 
-- Fill it in with a pen. Clues are never typed into the page.
-- If you've generated a card, the sheet shows only the **last 4 characters** of its card number, so you can match clues to the right card. It never shows the full number.
+- The safest way is to print it blank and fill it in with a pen.
+- You can also type into it on the page: click an arrow to circle it and the box to tick wrap. Typed text stays in the page only. Nothing is sent or saved, the fields are cleared when you reload, and autocomplete and spellcheck are off so the browser doesn't keep or send what you type. **Clear clue sheet** empties it.
+- A filled-in PDF is named `clue-sheet-FILLED-….pdf` and contains your clues. Print it, delete it, and never keep it in the same place as the card or the card PDF.
+- If you've generated a card, the card ID shows only the **last 4 characters** of its card number, so you can match clues to the right card. It never shows the full number.
 - Store the clue sheet apart from the card and the card number.
 
 ## How it works
