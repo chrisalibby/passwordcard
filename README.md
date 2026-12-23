@@ -15,7 +15,7 @@ A printable wallet card of random characters for building a strong master passwo
 
 ## PDF downloads
 
-**Download card PDF** and **Download clue sheet PDF** build the PDF in your browser, so nothing is uploaded. Use them if printing straight from the browser comes out the wrong size. Choose Letter or A4, then print the PDF at 100% ("Actual size"). The card PDF has a 50 mm bar you can measure to check the scale.
+**Download card PDF** and **Download clue sheet PDF** build the PDF in your browser, so nothing is uploaded. Use them in **Safari**: printing straight from the page lays out correctly in Chrome but not in Safari. They also help with any browser that prints at the wrong size. Choose Letter or A4, then print the PDF at 100% ("Actual size"). The card PDF has a 50 mm bar you can measure to check the scale.
 
 - Each page is drawn at 300 dpi and saved as an image at the exact paper size. That way it prints the same in any viewer, and no fonts need to be embedded.
 - The card PDF contains your card. Delete it once you've printed.
