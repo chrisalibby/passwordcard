@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-or+ECll/263xSWgPsx9RytaPWiBBKmEHKICEqLeb920='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ml2ZhBiS7HO03KUY5e0QDAL24J79nrbA2cspaSp5wc8='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Password Card</title>
 <style>
@@ -54,10 +54,35 @@
   .legend-wrap { display:flex; flex-wrap:wrap; gap:0 18px; }
   .note { font-size:13px; color:var(--muted); }
   .note li { margin:3px 0; }
+  /* Clue sheet: a blank form, filled in by hand, printed landscape */
+  .sheet-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:#fff; padding:12px; margin-top:10px; }
+  .sheet { width:250mm; color:#111; font:3.1mm/1.3 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .sheet h2 { font-size:5.2mm; margin:0 0 1.5mm; }
+  .sheet .meta { display:flex; gap:6mm; margin:0 0 2.5mm; }
+  .sheet .meta span { flex:1; border-bottom:0.25mm solid #444; padding-bottom:0.6mm; white-space:nowrap; }
+  .sheet .meta b { font:700 3.4mm ui-monospace,Menlo,Consolas,monospace; }
+  .sheet .info { display:flex; gap:5mm; margin:0 0 2.5mm; }
+  .sheet .info > div { flex:1; border:0.25mm solid #999; border-radius:1.5mm; padding:1.5mm 2.5mm; }
+  .sheet .info h3 { font-size:3.3mm; margin:0 0 0.8mm; }
+  .sheet .info ol, .sheet .info ul { margin:0; padding-left:4.5mm; }
+  .sheet table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .sheet th, .sheet td { border:0.25mm solid #666; padding:0.8mm 1.2mm; vertical-align:middle; }
+  .sheet th { font-size:2.7mm; background:#eee; text-align:left; line-height:1.15; }
+  .sheet td { height:10.5mm; }
+  .sheet td.c { text-align:center; }
+  .sheet .dirs { white-space:nowrap; letter-spacing:1.2mm; font-size:3.6mm; text-align:center; color:#555; }
+  .sheet tr.ex td { background:#f4f4f4; font-style:italic; color:#444; height:8mm; }
+  .sheet .ring { display:inline-block; border:0.3mm solid #444; border-radius:50%; width:4.6mm; height:4.6mm; line-height:4.3mm; letter-spacing:0; margin-right:1.2mm; font-style:normal; color:#111; }
+  .sheet .warn { margin:2mm 0 0; font-size:2.8mm; color:#333; }
   @media print {
     @page { margin:12mm; }
     body { background:#fff; }
-    main > :not(#out) { display:none !important; }
+    body:not(.print-clue) main > :not(#out) { display:none !important; }
+    body.print-clue main > :not(#clueSec) { display:none !important; }
+    body.print-clue #clueSec > :not(.sheet-wrap) { display:none !important; }
+    body.print-clue main { max-width:none; margin:0; padding:0; }
+    body.print-clue .sheet-wrap { border:0; padding:0; margin:0; overflow:visible; }
+    .sheet tr, .sheet th, .sheet tr.ex td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     #legendSec { display:none !important; }
     #out .note { display:none; }
     .cards { gap:8mm; }
@@ -100,6 +125,59 @@
     <h2 style="font-size:17px;margin:26px 0 8px">Column symbols</h2>
     <p class="note" style="margin:0 0 8px">Plain names are filled shapes; "open" means outline only. The back of the card has the numbered key (without names), short instructions, and how to recreate the card.</p>
     <div class="legend-wrap" id="legend"></div>
+  </section>
+
+  <section id="clueSec">
+    <h2 style="font-size:17px;margin:26px 0 8px">Clue sheet</h2>
+    <p class="note" style="margin:0 0 8px">A blank form for writing down your clues by hand, one row per account. Store it in a different place from the card and the card number. Don't type clues into this page: print the blank sheet and fill it in with a pen. If you've generated a card above, the sheet shows the last 4 characters of its card number so you can match the clues to the right card.</p>
+    <button id="printClue" class="secondary">Print clue sheet</button>
+    <div class="sheet-wrap">
+    <div class="sheet" id="clueSheet">
+      <h2>Password Card: clue sheet</h2>
+      <div class="meta">
+        <span>Card ID (last 4 of card number): <b id="clueCardId">____</b></span>
+        <span>Clue bag serial:</span>
+        <span>Card bag serial:</span>
+        <span>Prepared on:</span>
+      </div>
+      <div class="info">
+        <div>
+          <h3>How to read a clue</h3>
+          <ol>
+            <li>Get the password card. It is stored separately from this sheet.</li>
+            <li>Find the row color and the column symbol (the column numbers are on the back of the card). The first character is where they meet.</li>
+            <li>Read in the circled direction for the given length. If wrap is ticked, carry on at the start of the next row (or column).</li>
+            <li>Apply the twist, if any, and use the MFA listed for the account.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Keep this sheet safe</h3>
+          <ul>
+            <li>Never store it with the card or the card number.</li>
+            <li>If either bag's seal is broken, assume every password below is exposed and change them all.</li>
+            <li>Lost card? Reprint it from the card number (kept with the card) at chrislibby.info/tools/passwordcard or github.com/chrisalibby/passwordcard.</li>
+          </ul>
+        </div>
+      </div>
+      <table>
+        <colgroup><col style="width:8mm"><col style="width:38mm"><col style="width:16mm"><col style="width:18mm"><col style="width:22mm"><col style="width:10mm"><col style="width:12mm"><col style="width:44mm"><col style="width:44mm"><col style="width:18mm"><col style="width:20mm"></colgroup>
+        <thead><tr><th>#</th><th>Account</th><th>Row color</th><th>Column (symbol / #)</th><th>Direction (circle)</th><th>Wrap</th><th>Length</th><th>Twist</th><th>MFA (what and where)</th><th>Date set</th><th>Last rotated</th></tr></thead>
+        <tbody>
+        <tr class="ex"><td class="c">e.g.</td><td>Example only: password manager</td><td>blue</td><td>★ 7</td><td class="dirs"><span class="ring">→</span>←↓↑</td><td class="c">☑</td><td>16</td><td>skip every 2nd character</td><td>YubiKey, in this bag</td><td>2026-12</td><td></td></tr>
+        <tr><td class="c">1</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">2</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">3</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">4</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">5</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">6</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">7</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">8</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="c">9</td><td></td><td></td><td></td><td class="dirs">→←↓↑</td><td class="c">☐</td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="warn">Write clues, never the passwords themselves.</p>
+    </div>
+    </div>
   </section>
 </main>
 
@@ -231,8 +309,20 @@ $("gen").addEventListener("click", async () => {
   const rows = await makeGrid(seed, symbols, digitsLower);
   const cards = $("cards"); cards.replaceChildren(renderPair(rows, seed, symbols, digitsLower), renderPair(rows, seed, symbols, digitsLower));
   $("out").hidden = false; $("print").disabled = false;
+  $("clueCardId").textContent = seed.slice(-4);
 });
 $("print").addEventListener("click", () => window.print());
+$("printClue").addEventListener("click", () => {
+  const landscape = document.createElement("style");
+  landscape.textContent = "@page { size: landscape; margin: 12mm; }";
+  document.head.append(landscape);
+  document.body.classList.add("print-clue");
+  window.print();
+});
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("print-clue");
+  document.querySelectorAll("head style:not(:first-of-type)").forEach(e => e.remove());
+});
 </script>
 </body>
 </html>

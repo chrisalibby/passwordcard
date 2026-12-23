@@ -13,6 +13,14 @@ A printable wallet card of random characters for building a strong master passwo
 - The back has a compact numbered key of the column symbols, the row colors, brief usage instructions, how to recreate the card (website and GitHub), and the card number.
 - Options: include symbols, and digits only in the lower half. Look-alike characters (0/O, 1/l/I) are left out.
 
+## Clue sheet
+
+**Print clue sheet** prints a blank, landscape form for writing down your clues by hand, one row per account. Each row has the row color, column, direction, wrap, length, twist, where the MFA is kept, and dates set and last rotated. The sheet also has short instructions for whoever opens it, and lines for tamper-evident bag serial numbers.
+
+- Fill it in with a pen. Clues are never typed into the page.
+- If you've generated a card, the sheet shows only the **last 4 characters** of its card number, so you can match clues to the right card. It never shows the full number.
+- Store the clue sheet apart from the card and the card number.
+
 ## How it works
 
 - Everything runs in your browser. It's a single static HTML file with no dependencies.
