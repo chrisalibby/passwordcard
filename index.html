@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mbn/luZNpvq0aLNhvXrcKul2UdmJz9MMJRI4eLdWKVQ='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-or+ECll/263xSWgPsx9RytaPWiBBKmEHKICEqLeb920='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Password Card</title>
 <style>
@@ -36,15 +36,18 @@
   .pair { display:flex; align-items:stretch; }
   .pair .card + .card { border-left:0.3mm dashed #888; border-top-left-radius:0; border-bottom-left-radius:0; }
   .pair .card:first-child { border-top-right-radius:0; border-bottom-right-radius:0; border-right:0; }
-  .back { padding:2.4mm 2.6mm 1.6mm; }
-  .back h2 { margin:0 0 1mm; font:700 2.3mm/1.1 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  .key { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-flow:column; grid-template-rows:repeat(8,1fr);
-         column-gap:1.2mm; font:1.75mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  .key span { display:flex; align-items:center; gap:0.7mm; white-space:nowrap; }
-  .key b { display:inline-block; width:2.6mm; text-align:center; font:2.2mm/1 ui-monospace,Menlo,Consolas,monospace; }
-  .key i { font-style:normal; color:#666; width:2.4mm; text-align:right; }
-  .rows { display:flex; gap:0.6mm; margin-top:0.8mm; font:1.6mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  .rows span { flex:1; text-align:center; padding:0.5mm 0; border:0.15mm solid #bbb; }
+  .back { padding:2mm 2.4mm 1.4mm; }
+  .back h2 { margin:0 0 0.5mm; font:700 2.1mm/1.1 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .back h2 + h2, .howto + h2 { margin-top:1.3mm; }
+  .key { display:grid; grid-template-columns:repeat(10,1fr); row-gap:0.25mm; }
+  .key span { display:flex; align-items:baseline; justify-content:center; gap:0.35mm; white-space:nowrap; }
+  .key b { font:400 2.3mm/1 ui-monospace,Menlo,Consolas,monospace; }
+  .key i { font:1.35mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; font-style:normal; color:#666; }
+  .rows { display:flex; gap:0.5mm; margin-top:1mm; font:1.6mm/1 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .rows span { flex:1; text-align:center; padding:0.45mm 0; border:0.15mm solid #bbb; }
+  .howto { margin:0; padding-left:2.6mm; font:1.85mm/1.25 system-ui,-apple-system,"Segoe UI",sans-serif; color:#222; }
+  .howto li { margin:0; }
+  .back .foot { margin-top:auto; }
   table.legend { border-collapse:collapse; font-size:14px; background:#fff; }
   table.legend td { padding:3px 10px; border-bottom:1px solid var(--line); }
   table.legend td.sym { font:18px ui-monospace,Menlo,Consolas,monospace; text-align:center; }
@@ -95,7 +98,7 @@
 
   <section id="legendSec">
     <h2 style="font-size:17px;margin:26px 0 8px">Column symbols</h2>
-    <p class="note" style="margin:0 0 8px">Plain names are filled shapes; "open" means outline only. The same key is printed on the back of the card.</p>
+    <p class="note" style="margin:0 0 8px">Plain names are filled shapes; "open" means outline only. The back of the card has the numbered key (without names), short instructions, and how to recreate the card.</p>
     <div class="legend-wrap" id="legend"></div>
   </section>
 </main>
@@ -178,22 +181,25 @@ function renderCard(rows, seedHex, symbols, digitsLower) {
 }
 
 function renderBack(seedHex, symbols, digitsLower) {
-  const card = document.createElement("div"); card.className = "card back";
-  const h = document.createElement("h2"); h.textContent = "Column key";
-  const key = document.createElement("div"); key.className = "key";
-  [...HEADER].forEach((ch, i) => {
-    const s = document.createElement("span");
-    const n = document.createElement("i"); n.textContent = i + 1;
-    const b = document.createElement("b"); b.textContent = ch;
-    s.append(n, b, document.createTextNode(NAMES[i])); key.append(s);
-  });
-  const rows = document.createElement("div"); rows.className = "rows";
-  ROW_NAMES.forEach((name, r) => { const s = document.createElement("span"); s.className = "r" + (r + 1); s.textContent = (r + 1) + " " + name; rows.append(s); });
-  const foot = document.createElement("div"); foot.className = "foot";
-  const left = document.createElement("span"); left.textContent = fmtSeed(seedHex);
-  const right = document.createElement("span"); right.textContent = "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "");
-  foot.append(left, right);
-  card.append(h, key, rows, foot);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const list = items => { const ol = el("ol", "howto"); items.forEach(t => ol.append(el("li", "", t))); return ol; };
+  const card = el("div", "card back");
+  const key = el("div", "key");
+  [...HEADER].forEach((ch, i) => { const s = el("span"); s.append(el("i", "", String(i + 1)), el("b", "", ch)); key.append(s); });
+  const rows = el("div", "rows");
+  ROW_NAMES.forEach((name, r) => rows.append(el("span", "r" + (r + 1), (r + 1) + " " + name)));
+  const use = list([
+    "Pick a row color, a column symbol, a direction and a length (12+). That rule is your clue.",
+    "Start where the row and column meet and type the characters you read.",
+    "Use a different clue for each account. Never write a clue on this card.",
+  ]);
+  const remake = list([
+    "Go to chrislibby.info/tools/passwordcard, or self-host: github.com/chrisalibby/passwordcard (one HTML file, works offline).",
+    "Enter the card number below. Tick \u201cInclude symbols\u201d if the code shows sym, and \u201cDigits only in the lower half\u201d if it shows dig.",
+  ]);
+  const foot = el("div", "foot");
+  foot.append(el("span", "", fmtSeed(seedHex)), el("span", "", "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "")));
+  card.append(el("h2", "", "Column key"), key, rows, el("h2", "", "How to use"), use, el("h2", "", "To recreate this card"), remake, foot);
   return card;
 }
 function renderPair(rows, seedHex, symbols, digitsLower) {

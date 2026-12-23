@@ -10,7 +10,7 @@ A printable wallet card of random characters for building a strong master passwo
 
 - Generates a credit-card-size card (85.6 × 54 mm): a header row of 29 column symbols over 8 colored rows of random characters.
 - Prints two copies per page. Each copy has the front and back side by side; cut it out, fold on the dashed line, and laminate.
-- The back has a numbered key of the column symbols, the row colors, and the card number.
+- The back has a compact numbered key of the column symbols, the row colors, brief usage instructions, how to recreate the card (website and GitHub), and the card number.
 - Options: include symbols, and digits only in the lower half. Look-alike characters (0/O, 1/l/I) are left out.
 
 ## How it works
