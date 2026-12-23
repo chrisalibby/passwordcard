@@ -13,6 +13,13 @@ A printable wallet card of random characters for building a strong master passwo
 - The back has a compact numbered key of the column symbols, the row colors, brief usage instructions, how to recreate the card (website and GitHub), and the card number.
 - Options: include symbols, and digits only in the lower half. Look-alike characters (0/O, 1/l/I) are left out.
 
+## PDF downloads
+
+**Download card PDF** and **Download clue sheet PDF** build the PDF in your browser, so nothing is uploaded. Use them if printing straight from the browser comes out the wrong size. Choose Letter or A4, then print the PDF at 100% ("Actual size"). The card PDF has a 50 mm bar you can measure to check the scale.
+
+- Each page is drawn at 300 dpi and saved as an image at the exact paper size. That way it prints the same in any viewer, and no fonts need to be embedded.
+- The card PDF contains your card. Delete it once you've printed.
+
 ## Clue sheet
 
 **Print clue sheet** prints a blank, landscape form for writing down your clues by hand, one row per account. Each row has the row color, column, direction, wrap, length, twist, where the MFA is kept, and dates set and last rotated. The sheet also has short instructions for whoever opens it, and lines for tamper-evident bag serial numbers.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ml2ZhBiS7HO03KUY5e0QDAL24J79nrbA2cspaSp5wc8='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bT9XYSqA4v/kf3Wnwbd3VWRqyrLLSDtMHM+ejST0Pik='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Password Card</title>
 <style>
@@ -17,6 +17,7 @@
   legend { padding:0 6px; font-weight:600; }
   label { display:inline-flex; align-items:center; gap:6px; margin:4px 18px 4px 0; }
   .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+  select { font:inherit; padding:5px 6px; border:1px solid var(--line); border-radius:6px; }
   input[type=text] { font:15px ui-monospace,Menlo,Consolas,monospace; padding:7px 9px; border:1px solid var(--line); border-radius:6px; width:31em; max-width:100%; }
   button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid #2f5bd3; background:#2f5bd3; color:#fff; cursor:pointer; }
   button.secondary { background:#fff; color:#2f5bd3; }
@@ -107,6 +108,8 @@
     <div class="row">
       <button id="gen">Generate</button>
       <button id="print" class="secondary" disabled>Print 2 copies</button>
+      <button id="pdfCard" class="secondary" disabled>Download card PDF</button>
+      <label style="margin-left:6px">Paper <select id="paper"><option value="letter">Letter</option><option value="a4">A4</option></select></label>
     </div>
     <div class="err" id="err" role="alert"></div>
   </fieldset>
@@ -117,6 +120,7 @@
       <li>The <b>card number</b> and options are printed on the card. Also keep them somewhere separate and safe (e.g. with your will or in a safe): with them, this page regenerates the identical card if both copies are lost.</li>
       <li>Anyone with the card number can regenerate your card, so treat it like a password.</li>
       <li>Each copy prints as a front and back side by side: cut around the outside, fold on the dashed line, and laminate.</li>
+      <li>If printing from the browser comes out the wrong size, use <b>Download card PDF</b> and print the PDF at 100% (&ldquo;Actual size&rdquo;). The PDF is made in your browser and contains your card, so delete it once you've printed.</li>
       <li>To use: pick a path through the grid (e.g. 14 characters starting at a column symbol on a row colour) and type what you read.</li>
     </ul>
   </section>
@@ -131,6 +135,7 @@
     <h2 style="font-size:17px;margin:26px 0 8px">Clue sheet</h2>
     <p class="note" style="margin:0 0 8px">A blank form for writing down your clues by hand, one row per account. Store it in a different place from the card and the card number. Don't type clues into this page: print the blank sheet and fill it in with a pen. If you've generated a card above, the sheet shows the last 4 characters of its card number so you can match the clues to the right card.</p>
     <button id="printClue" class="secondary">Print clue sheet</button>
+    <button id="pdfClue" class="secondary">Download clue sheet PDF</button>
     <div class="sheet-wrap">
     <div class="sheet" id="clueSheet">
       <h2>Password Card: clue sheet</h2>
@@ -203,6 +208,28 @@ const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";             // no I, O
 const DIGITS = "23456789";                            // no 0, 1
 const SYMBOLS = "!#$%&*+-=?@^_~";
 
+// Text printed on the back of the card and on the clue sheet (display only, not part of the algorithm).
+const USE_STEPS = [
+  "Pick a row color, a column symbol, a direction and a length (12+). That rule is your clue.",
+  "Start where the row and column meet and type the characters you read.",
+  "Use a different clue for each account. Never write a clue on this card.",
+];
+const REMAKE_STEPS = [
+  "Go to chrislibby.info/tools/passwordcard, or self-host: github.com/chrisalibby/passwordcard (one HTML file, works offline).",
+  "Enter the card number below. Tick \u201cInclude symbols\u201d if the code shows sym, and \u201cDigits only in the lower half\u201d if it shows dig.",
+];
+const CLUE_HOW = [
+  "Get the password card. It is stored separately from this sheet.",
+  "Find the row color and the column symbol (the column numbers are on the back of the card). The first character is where they meet.",
+  "Read in the circled direction for the given length. If wrap is ticked, carry on at the start of the next row (or column).",
+  "Apply the twist, if any, and use the MFA listed for the account.",
+];
+const CLUE_SAFE = [
+  "Never store it with the card or the card number.",
+  "If either bag's seal is broken, assume every password below is exposed and change them all.",
+  "Lost card? Reprint it from the card number (kept with the card) at chrislibby.info/tools/passwordcard or github.com/chrisalibby/passwordcard.",
+];
+
 async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
 
 async function* byteStream(seedHex, opt) {
@@ -266,15 +293,7 @@ function renderBack(seedHex, symbols, digitsLower) {
   [...HEADER].forEach((ch, i) => { const s = el("span"); s.append(el("i", "", String(i + 1)), el("b", "", ch)); key.append(s); });
   const rows = el("div", "rows");
   ROW_NAMES.forEach((name, r) => rows.append(el("span", "r" + (r + 1), (r + 1) + " " + name)));
-  const use = list([
-    "Pick a row color, a column symbol, a direction and a length (12+). That rule is your clue.",
-    "Start where the row and column meet and type the characters you read.",
-    "Use a different clue for each account. Never write a clue on this card.",
-  ]);
-  const remake = list([
-    "Go to chrislibby.info/tools/passwordcard, or self-host: github.com/chrisalibby/passwordcard (one HTML file, works offline).",
-    "Enter the card number below. Tick \u201cInclude symbols\u201d if the code shows sym, and \u201cDigits only in the lower half\u201d if it shows dig.",
-  ]);
+  const use = list(USE_STEPS), remake = list(REMAKE_STEPS);
   const foot = el("div", "foot");
   foot.append(el("span", "", fmtSeed(seedHex)), el("span", "", "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "")));
   card.append(el("h2", "", "Column key"), key, rows, el("h2", "", "How to use"), use, el("h2", "", "To recreate this card"), remake, foot);
@@ -299,6 +318,204 @@ function renderPair(rows, seedHex, symbols, digitsLower) {
   }
 })();
 
+/* ---------- PDF output ----------
+ * Pages are drawn on a canvas at 300 dpi and wrapped in a minimal PDF at the
+ * exact physical page size. Image only (no fonts embedded), so it prints the
+ * same everywhere. Drawing only: the card algorithm above is untouched.
+ */
+const DPI = 300, MONO = 'ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace', SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const PAPER = { letter: [215.9, 279.4], a4: [210, 297] };
+const ROW_FILL = ["#d9d9d9","#f6c7c7","#c9e7c3","#ffffff","#c8d6f5","#f9eab0","#e7cdef","#c8ecec"];
+
+function mmCanvas(wmm, hmm) {
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(wmm / 25.4 * DPI); cv.height = Math.round(hmm / 25.4 * DPI);
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.scale(DPI / 25.4, DPI / 25.4); ctx.textBaseline = "middle";
+  return { cv, ctx, wmm, hmm };
+}
+function font(ctx, size, family = SANS, weight = 400, style = "normal") { ctx.font = `${style} ${weight} ${size}px ${family}`; }
+function text(ctx, s, x, y, { size = 3, family = SANS, weight = 400, color = "#111", align = "left", style = "normal" } = {}) {
+  font(ctx, size, family, weight, style); ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+}
+function wrapLines(ctx, s, maxW) {
+  const words = s.split(" "), lines = []; let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+// Numbered or bulleted list; returns the y below it.
+function list(ctx, items, x, y, w, { size, lh, indent, bullet = false, color = "#222" }) {
+  font(ctx, size);
+  items.forEach((it, i) => {
+    text(ctx, bullet ? "•" : (i + 1) + ".", x + indent - 0.6, y + lh / 2, { size, align: "right", color });
+    for (const line of wrapLines(ctx, it, w - indent)) { text(ctx, line, x + indent, y + lh / 2, { size, color }); y += lh; }
+  });
+  return y;
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function line(ctx, x1, y1, x2, y2, w, color, dash = []) { ctx.beginPath(); ctx.setLineDash(dash); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = w; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]); }
+
+const CW = 85.6, CH = 54;
+function drawFront(ctx, X, Y, rows, seedHex, code) {
+  const px = 2.4, top = 2.2, bot = 1.6, footH = 2.6;
+  const gw = CW - 2 * px, gh = CH - top - bot - footH, cw = gw / COLS, rh = gh / (ROWS + 1);
+  const gx = X + px, gy = Y + top;
+  [...HEADER].forEach((ch, c) => text(ctx, ch, gx + cw * (c + 0.5), gy + rh / 2, { size: 2.55, family: MONO, align: "center" }));
+  line(ctx, gx, gy + rh, gx + gw, gy + rh, 0.25, "#555");
+  rows.forEach((row, r) => {
+    const ry = gy + rh * (r + 1);
+    ctx.fillStyle = ROW_FILL[r]; ctx.fillRect(gx, ry + 0.05, gw, rh - 0.05);
+    row.forEach((ch, c) => text(ctx, ch, gx + cw * (c + 0.5), ry + rh / 2, { size: 2.55, family: MONO, weight: 700, align: "center" }));
+  });
+  const fy = Y + CH - bot - 1.1;
+  text(ctx, fmtSeed(seedHex), gx, fy, { size: 1.9, family: MONO, color: "#333" });
+  text(ctx, code, gx + gw, fy, { size: 1.9, family: MONO, color: "#333", align: "right" });
+}
+function drawBack(ctx, X, Y, seedHex, code) {
+  const px = 2.4, x = X + px, w = CW - 2 * px; let y = Y + 2;
+  const h2 = s => { text(ctx, s, x, y + 1.2, { size: 2.1, weight: 700 }); y += 2.7; };
+  h2("Column key");
+  const kw = w / 10, kh = 2.65;
+  [...HEADER].forEach((ch, i) => {
+    const cx = x + kw * (i % 10) + kw / 2, cy = y + kh * Math.floor(i / 10) + kh / 2;
+    text(ctx, String(i + 1), cx - 0.25, cy + 0.15, { size: 1.35, color: "#666", align: "right" });
+    text(ctx, ch, cx + 0.1, cy, { size: 2.3, family: MONO });
+  });
+  y += kh * 3 + 0.8;
+  const bw = (w - 7 * 0.5) / 8, bh = 2.5;
+  ROW_NAMES.forEach((name, r) => {
+    const bx = x + r * (bw + 0.5);
+    ctx.fillStyle = ROW_FILL[r]; ctx.fillRect(bx, y, bw, bh);
+    ctx.lineWidth = 0.15; ctx.strokeStyle = "#bbb"; ctx.strokeRect(bx, y, bw, bh);
+    text(ctx, (r + 1) + " " + name, bx + bw / 2, y + bh / 2, { size: 1.6, align: "center" });
+  });
+  y += bh + 1.2;
+  const opts = { size: 1.85, lh: 2.3, indent: 2.6 };
+  h2("How to use"); y = list(ctx, USE_STEPS, x, y, w, opts) + 1.1;
+  h2("To recreate this card"); list(ctx, REMAKE_STEPS, x, y, w, opts);
+  const fy = Y + CH - 1.4 - 1.1;
+  text(ctx, fmtSeed(seedHex), x, fy, { size: 1.9, family: MONO, color: "#333" });
+  text(ctx, code, x + w, fy, { size: 1.9, family: MONO, color: "#333", align: "right" });
+}
+function drawPair(ctx, X, Y, rows, seedHex, code) {
+  rrect(ctx, X, Y, CW * 2, CH, 3); ctx.lineWidth = 0.3; ctx.strokeStyle = "#888"; ctx.stroke();
+  line(ctx, X + CW, Y, X + CW, Y + CH, 0.3, "#888", [1, 0.8]);
+  drawFront(ctx, X, Y, rows, seedHex, code); drawBack(ctx, X + CW, Y, seedHex, code);
+}
+function drawScaleCheck(ctx, x, y) {
+  line(ctx, x, y, x + 50, y, 0.3, "#333");
+  for (let i = 0; i <= 50; i += 10) line(ctx, x + i, y - (i % 50 ? 1 : 1.8), x + i, y, 0.3, "#333");
+  text(ctx, "50 mm", x + 52, y - 0.6, { size: 2.8, color: "#333" });
+}
+function cardPage(paper, rows, seedHex, code) {
+  const [W, H] = PAPER[paper], p = mmCanvas(W, H), ctx = p.ctx, X = (W - 2 * CW) / 2;
+  text(ctx, "Password Card", X, 14, { size: 5, weight: 700 });
+  drawPair(ctx, X, 22, rows, seedHex, code);
+  drawPair(ctx, X, 22 + CH + 14, rows, seedHex, code);
+  let y = 22 + 2 * CH + 14 + 14;
+  y = list(ctx, [
+    "Print at 100% (\u201cActual size\u201d), not \u201cFit to page\u201d. The bar below should measure exactly 50 mm; if it doesn't, the cards are the wrong size.",
+    "Cut along the solid outer border of each copy, fold on the dashed line, and laminate. Keep one copy and store the other safely.",
+    "Write the card number down and keep it apart from the card: anyone with it can regenerate this card. Then delete or shred this PDF and any printouts you don't keep.",
+  ], X, y, CW * 2, { size: 3.2, lh: 4.6, indent: 4.5, color: "#333" });
+  drawScaleCheck(ctx, X, y + 5);
+  return p;
+}
+function cluePage(paper, cardId) {
+  const [H, W] = PAPER[paper], p = mmCanvas(W, H), ctx = p.ctx, SW = 250, x0 = (W - SW) / 2;
+  let y = 12;
+  text(ctx, "Password Card: clue sheet", x0, y + 2.6, { size: 5.2, weight: 700 }); y += 8;
+  const metas = [["Card ID (last 4 of card number): ", cardId], ["Clue bag serial:"], ["Card bag serial:"], ["Prepared on:"]];
+  const mw = (SW - 18) / 4;
+  metas.forEach(([label, val], i) => {
+    const mx = x0 + i * (mw + 6);
+    text(ctx, label, mx, y + 1.6, { size: 3.1 });
+    if (val) { font(ctx, 3.1); text(ctx, val, mx + ctx.measureText(label).width, y + 1.6, { size: 3.4, family: MONO, weight: 700 }); }
+    line(ctx, mx, y + 3.6, mx + mw, y + 3.6, 0.25, "#444");
+  });
+  y += 6.5;
+  const bw = (SW - 5) / 2, lopt = { size: 3.1, lh: 4, indent: 4.5 };
+  const boxes = [["How to read a clue", CLUE_HOW, false], ["Keep this sheet safe", CLUE_SAFE, true]];
+  let bh = 0;
+  boxes.forEach(([h, items, bullet], i) => {
+    const bx = x0 + i * (bw + 5);
+    text(ctx, h, bx + 2.5, y + 3.3, { size: 3.3, weight: 700 });
+    bh = Math.max(bh, list(ctx, items, bx + 2.5, y + 5.4, bw - 5, { ...lopt, bullet }) - y + 1.5);
+  });
+  boxes.forEach((_, i) => { rrect(ctx, x0 + i * (bw + 5), y, bw, bh, 1.5); ctx.lineWidth = 0.25; ctx.strokeStyle = "#999"; ctx.stroke(); });
+  y += bh + 3;
+  const cols = [8, 38, 16, 18, 22, 10, 12, 44, 44, 18, 20];
+  const heads = ["#", "Account", "Row color", "Column (symbol / #)", "Direction (circle)", "Wrap", "Length", "Twist", "MFA (what and where)", "Date set", "Last rotated"];
+  const xs = cols.reduce((a, c) => (a.push(a[a.length - 1] + c), a), [x0]);
+  const HH = 10.5, rowsY = [y, y + HH, y + HH + 8]; for (let i = 1; i <= 9; i++) rowsY.push(y + HH + 8 + i * 10.5);
+  ctx.fillStyle = "#eee"; ctx.fillRect(x0, y, SW, HH);
+  ctx.fillStyle = "#f4f4f4"; ctx.fillRect(x0, y + HH, SW, 8);
+  heads.forEach((h, i) => {
+    font(ctx, 2.7, SANS, 700); const ls = wrapLines(ctx, h, cols[i] - 2.4);
+    ls.forEach((l, j) => text(ctx, l, xs[i] + 1.2, y + HH / 2 + (j - (ls.length - 1) / 2) * 3.1, { size: 2.7, weight: 700 }));
+  });
+  const ex = ["e.g.", "Example only: password manager", "blue", "\u2605 7", null, "\u2611", "16", "skip every 2nd character", "YubiKey, in this bag", "2026-12", ""];
+  const dirs = (cx, cy, ring, color) => ["\u2192", "\u2190", "\u2193", "\u2191"].forEach((a, k) => {
+    const ax = cx - 6.9 + k * 4.6; text(ctx, a, ax, cy, { size: 3.6, align: "center", color });
+    if (ring && k === 0) { ctx.beginPath(); ctx.arc(ax, cy, 1.95, 0, 2 * Math.PI); ctx.lineWidth = 0.3; ctx.strokeStyle = "#444"; ctx.stroke(); }
+  });
+  ex.forEach((v, i) => {
+    const cy = y + HH + 4;
+    if (i === 4) return dirs(xs[i] + cols[i] / 2, cy, true, "#111");
+    font(ctx, 3.1, SANS, 400, "italic"); const ls = wrapLines(ctx, v, cols[i] - 2.4);
+    const center = i === 0 || i === 5;
+    ls.forEach((l, j) => text(ctx, l, center ? xs[i] + cols[i] / 2 : xs[i] + 1.2, cy + (j - (ls.length - 1) / 2) * 3.4, { size: 3.1, style: "italic", color: "#444", align: center ? "center" : "left" }));
+  });
+  for (let r = 1; r <= 9; r++) {
+    const cy = rowsY[r + 1] + 5.25;
+    text(ctx, String(r), xs[0] + cols[0] / 2, cy, { size: 3.1, align: "center" });
+    dirs(xs[4] + cols[4] / 2, cy, false, "#555");
+    text(ctx, "\u2610", xs[5] + cols[5] / 2, cy, { size: 3.4, align: "center" });
+  }
+  const yEnd = rowsY[rowsY.length - 1];
+  ctx.lineWidth = 0.25; ctx.strokeStyle = "#666";
+  for (const ry of rowsY) line(ctx, x0, ry, x0 + SW, ry, 0.25, "#666");
+  for (const cx of xs) line(ctx, cx, y, cx, yEnd, 0.25, "#666");
+  text(ctx, "Write clues, never the passwords themselves.", x0, yEnd + 4, { size: 2.8, color: "#333" });
+  return p;
+}
+
+async function deflate(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function makePdf(pages, title) {
+  const enc = new TextEncoder(), chunks = [], offsets = [];
+  let len = 0;
+  const put = b => { if (typeof b === "string") b = enc.encode(b); chunks.push(b); len += b.length; };
+  const obj = (n, body) => { offsets[n] = len; put(`${n} 0 obj\n`); for (const b of [].concat(body)) put(b); put("\nendobj\n"); };
+  put("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  const n = pages.length, kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+  for (let i = 0; i < n; i++) {
+    const { cv, ctx, wmm, hmm } = pages[i], base = 3 + i * 3;
+    const W = (wmm * 72 / 25.4).toFixed(2), H = (hmm * 72 / 25.4).toFixed(2);
+    const rgba = ctx.getImageData(0, 0, cv.width, cv.height).data, rgb = new Uint8Array(cv.width * cv.height * 3);
+    for (let s = 0, d = 0; s < rgba.length; s += 4) { rgb[d++] = rgba[s]; rgb[d++] = rgba[s + 1]; rgb[d++] = rgba[s + 2]; }
+    const img = await deflate(rgb), content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(base, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${base + 2} 0 R >> >> /Contents ${base + 1} 0 R >>`);
+    obj(base + 1, [`<< /Length ${content.length} >>\nstream\n`, content, "\nendstream"]);
+    obj(base + 2, [`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${img.length} >>\nstream\n`, img, "\nendstream"]);
+  }
+  const info = 3 + n * 3; obj(info, `<< /Title (${title}) /Producer (Password Card v1) >>`);
+  const xref = len;
+  put(`xref\n0 ${info + 1}\n0000000000 65535 f \n`);
+  for (let k = 1; k <= info; k++) put(String(offsets[k]).padStart(10, "0") + " 00000 n \n");
+  put(`trailer\n<< /Size ${info + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+function download(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
 const $ = id => document.getElementById(id);
 $("gen").addEventListener("click", async () => {
   $("err").textContent = "";
@@ -308,10 +525,25 @@ $("gen").addEventListener("click", async () => {
   const symbols = $("optSymbols").checked, digitsLower = $("optDigits").checked;
   const rows = await makeGrid(seed, symbols, digitsLower);
   const cards = $("cards"); cards.replaceChildren(renderPair(rows, seed, symbols, digitsLower), renderPair(rows, seed, symbols, digitsLower));
-  $("out").hidden = false; $("print").disabled = false;
+  $("out").hidden = false; $("print").disabled = false; $("pdfCard").disabled = false;
   $("clueCardId").textContent = seed.slice(-4);
+  current = { rows, seed, code: "v1" + (symbols ? " sym" : "") + (digitsLower ? " dig" : "") };
 });
 $("print").addEventListener("click", () => window.print());
+let current = null;
+$("paper").value = /^en-(US|CA)|^es-(MX|US)|^fr-CA/.test(navigator.language) ? "letter" : "a4";
+async function busy(btn, fn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "Making PDF\u2026";
+  try { await fn(); } catch (e) { $("err").textContent = "Couldn't make the PDF: " + e.message; } finally { btn.disabled = false; btn.textContent = label; }
+}
+$("pdfCard").addEventListener("click", e => busy(e.target, async () => {
+  const { rows, seed, code } = current;
+  download(await makePdf([cardPage($("paper").value, rows, seed, code)], "Password Card"), "password-card-" + seed.slice(-4) + ".pdf");
+}));
+$("pdfClue").addEventListener("click", e => busy(e.target, async () => {
+  const id = current ? current.seed.slice(-4) : "____";
+  download(await makePdf([cluePage($("paper").value, id)], "Password Card clue sheet"), "clue-sheet" + (current ? "-" + id : "") + ".pdf");
+}));
 $("printClue").addEventListener("click", () => {
   const landscape = document.createElement("style");
   landscape.textContent = "@page { size: landscape; margin: 12mm; }";
